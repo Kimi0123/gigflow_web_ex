@@ -15,7 +15,7 @@ const userSchema = new Schema<IUserDocument>(
       trim: true,
       maxlength: 80,
     },
-    lastName:{
+    lastName: {
       type: String,
       required: true,
       trim: true,
@@ -39,6 +39,13 @@ const userSchema = new Schema<IUserDocument>(
       required: true,
       minlength: 8,
       select: false,
+    },
+    phoneNumber: {
+      type: String,
+      required: true,
+      trim: true,
+      unique: true,
+      index: true,
     },
   },
   {

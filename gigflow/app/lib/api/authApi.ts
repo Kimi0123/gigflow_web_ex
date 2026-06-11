@@ -20,6 +20,7 @@ export type AuthUser = {
   firstName: string;
   lastName: string;
   email: string;
+  phoneNumber: string;
   role: "freelancer" | "client";
 };
 
@@ -70,6 +71,7 @@ export const registerUserApi = async (values: RegisterFormValues) => {
     lastName: values.lastName,
     email: values.email,
     role: values.role,
+    phoneNumber: values.phoneNumber,
     password: values.password,
   });
 };

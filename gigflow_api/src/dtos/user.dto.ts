@@ -25,6 +25,11 @@ export const registerUserDto = z.object({
   role: z.enum(["freelancer", "client"], {
     error: "Choose whether you want to find work or hire talent",
   }),
+  phoneNumber: z
+    .string()
+    .trim()
+    .min(5, "Phone number must be at least 5 characters")
+    .max(20, "Phone number must be 20 characters or fewer"),
   password: passwordSchema,
 });
 

@@ -24,6 +24,10 @@ export const registerSchema = z
     role: z.enum(["freelancer", "client"], {
       error: "Choose whether you want to find work or hire talent",
     }),
+    phoneNumber: z
+      .string()
+      .trim()
+      .min(5, "Phone number must be at least 5 characters"),
     password: passwordSchema,
     confirmPassword: z.string().min(1, "Please confirm your password"),
     acceptedTerms: z

@@ -10,12 +10,14 @@ const createSafeUser = (user: {
   firstName: string;
   lastName: string;
   email: string;
+  phoneNumber: string;
   role: string;
 }) => ({
   id: String(user._id),
   firstName: user.firstName,
   lastName: user.lastName,
   email: user.email,
+  phoneNumber: user.phoneNumber,
   role: user.role,
 });
 

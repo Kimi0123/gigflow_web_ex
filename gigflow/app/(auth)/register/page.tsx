@@ -11,6 +11,7 @@ const initialForm: RegisterFormValues = {
   lastName: "",
   email: "",
   role: "freelancer",
+  phoneNumber: "",
   password: "",
   confirmPassword: "",
   acceptedTerms: false,
@@ -168,6 +169,26 @@ export default function RegisterPage() {
             {fieldErrors.role && (
               <p className="mt-1 text-xs font-medium text-red-600">
                 {fieldErrors.role}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold tracking-widest text-gray-500">
+              PHONE NUMBER
+            </label>
+            <input
+              type="tel"
+              value={form.phoneNumber}
+              onChange={(event) =>
+                updateForm("phoneNumber", event.target.value)
+              }
+              placeholder="+977 98XXXXXXXXX"
+              className="w-full rounded-md bg-[#EAF5FB] px-4 py-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:ring-2 focus:ring-sky-400"
+            />
+            {fieldErrors.phoneNumber && (
+              <p className="mt-1 text-xs font-medium text-red-600">
+                {fieldErrors.phoneNumber}
               </p>
             )}
           </div>
