@@ -1,19 +1,22 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import type { SignOptions } from "jsonwebtoken";
 import { loginUserDto, registerUserDto } from "../dtos/user.dto";
 import { HttpError } from "../errors/http-error";
-import { UserModel } from "../models/user.model";
+import { IUserDocument, UserModel } from "../models/user.model";
 
-const createSafeUser = (user: {
-  _id: unknown;
+const SALT_ROUNDS = 10;
+
+export type SafeUser = {
+  id: string;
   firstName: string;
   lastName: string;
   email: string;
   phoneNumber: string;
-  role: string;
-}) => ({
-  id: String(user._id),
+  role: "freelancer" | "client" | "admin";
+};
+
+const toSafeUser = (user: IUserDocument): SafeUser => ({
+  id: user._id.toString(),
   firstName: user.firstName,
   lastName: user.lastName,
   email: user.email,
@@ -21,29 +24,47 @@ const createSafeUser = (user: {
   role: user.role,
 });
 
-export const registerUser = async (payload: unknown) => {
-  const validated = registerUserDto.parse(payload);
+const getJwtSecret = (): string => {
+  const secret = process.env.JWT_SECRET;
 
-  const existingUser = await UserModel.findOne({ email: validated.email });
-
-  if (existingUser) {
-    throw new HttpError(409, "An account with this email already exists");
+  if (!secret) {
+    throw new Error("JWT_SECRET is missing in environment variables");
   }
 
-  const hashedPassword = await bcrypt.hash(validated.password, 12);
+  return secret;
+};
+
+export const registerUser = async (input: unknown): Promise<SafeUser> => {
+  const data = registerUserDto.parse(input);
+
+  const existingUser = await UserModel.findOne({
+    $or: [{ email: data.email }, { phoneNumber: data.phoneNumber }],
+  });
+
+  if (existingUser) {
+    if (existingUser.email === data.email) {
+      throw new HttpError(409, "Email is already registered");
+    }
+
+    throw new HttpError(409, "Phone number is already registered");
+  }
+
+  const hashedPassword = await bcrypt.hash(data.password, SALT_ROUNDS);
 
   const user = await UserModel.create({
-    ...validated,
+    ...data,
     password: hashedPassword,
   });
 
-  return createSafeUser(user);
+  return toSafeUser(user);
 };
 
-export const loginUser = async (payload: unknown) => {
-  const validated = loginUserDto.parse(payload);
+export const loginUser = async (
+  input: unknown,
+): Promise<{ token: string; user: SafeUser }> => {
+  const data = loginUserDto.parse(input);
 
-  const user = await UserModel.findOne({ email: validated.email }).select(
+  const user = await UserModel.findOne({ email: data.email }).select(
     "+password",
   );
 
@@ -51,31 +72,20 @@ export const loginUser = async (payload: unknown) => {
     throw new HttpError(401, "Invalid email or password");
   }
 
-  const passwordMatches = await bcrypt.compare(
-    validated.password,
-    user.password,
-  );
+  const isPasswordValid = await bcrypt.compare(data.password, user.password);
 
-  if (!passwordMatches) {
+  if (!isPasswordValid) {
     throw new HttpError(401, "Invalid email or password");
   }
 
-  const tokenOptions: SignOptions = {
-    expiresIn: (process.env.JWT_EXPIRES_IN || "7d") as SignOptions["expiresIn"],
-  };
-
   const token = jwt.sign(
-    {
-      id: String(user._id),
-      email: user.email,
-      role: user.role,
-    },
-    process.env.JWT_SECRET || "gigflow_dev_secret",
-    tokenOptions,
+    { sub: user._id.toString(), role: user.role },
+    getJwtSecret(),
+    { expiresIn: "7d" },
   );
 
   return {
     token,
-    user: createSafeUser(user),
+    user: toSafeUser(user),
   };
 };

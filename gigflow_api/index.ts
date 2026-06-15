@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
-import app from "./app";
-import { connectDB } from "./database/mongodb";
+import app from "./src/app";
+import { connectDB } from "./src/database/mongodb";
 
 dotenv.config();
 

@@ -4,7 +4,7 @@ import { loginUser, registerUser } from "../services/user.service";
 export const register = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const user = await registerUser(req.body);
@@ -22,7 +22,7 @@ export const register = async (
 export const login = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const result = await loginUser(req.body);

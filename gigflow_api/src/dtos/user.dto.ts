@@ -30,6 +30,11 @@ export const registerUserDto = z.object({
     .trim()
     .min(5, "Phone number must be at least 5 characters")
     .max(20, "Phone number must be 20 characters or fewer"),
+  profilePicture: z
+    .string()
+    .trim()
+    .max(255, "Profile picture URL must be 255 characters or fewer")
+    .optional(),
   password: passwordSchema,
 });
 

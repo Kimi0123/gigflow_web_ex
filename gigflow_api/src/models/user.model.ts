@@ -31,7 +31,7 @@ const userSchema = new Schema<IUserDocument>(
     },
     role: {
       type: String,
-      enum: ["freelancer", "client"],
+      enum: ["freelancer", "client", "admin"],
       required: true,
     },
     password: {
@@ -47,6 +47,10 @@ const userSchema = new Schema<IUserDocument>(
       unique: true,
       index: true,
     },
+      profilePicture:{
+      type: String,
+      required: false,
+    },
   },
   {
     timestamps: true,
@@ -54,4 +58,5 @@ const userSchema = new Schema<IUserDocument>(
 );
 
 export const UserModel =
-  mongoose.models.User || mongoose.model<IUserDocument>("User", userSchema);
+ (mongoose.models.User as mongoose.Model<IUserDocument>) ||
+  mongoose.model<IUserDocument>("User", userSchema);

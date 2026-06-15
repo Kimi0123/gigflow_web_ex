@@ -1,6 +1,6 @@
 import cors from "cors";
 import express from "express";
-import authRoutes from "./routes/auth.route";
+import routes from "./routes/index";
 import { errorMiddleware } from "./middlewares/error.middleware";
 
 const app = express();
@@ -20,7 +20,7 @@ app.get("/", (_req, res) => {
   });
 });
 
-app.use("/api/auth", authRoutes);
+app.use("/api", routes);
 
 app.use(errorMiddleware);
 
