@@ -6,6 +6,6 @@ export interface IUser{
   email: string,
   password: string,
   role : UserRole,
-  phoneNumber: string,
-  profilePicture: string,
+  phoneNumber: string;
+  profilePicture?: string;
 }
